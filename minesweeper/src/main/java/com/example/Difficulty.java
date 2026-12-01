@@ -2,15 +2,30 @@ package com.example;
 
 import java.util.Objects;
 
+/**
+ * Defines the board size and mine count for a Minesweeper difficulty level.
+ */
 public class Difficulty {
+    /** The beginner difficulty: 9 rows, 9 columns, and 10 mines. */
     public static final Difficulty BEGINNER = new Difficulty(9, 9, 10);
+    /** The intermediate difficulty: 16 rows, 16 columns, and 40 mines. */
     public static final Difficulty INTERMEDIATE = new Difficulty(16, 16, 40);
+    /** The expert difficulty: 16 rows, 30 columns, and 99 mines. */
     public static final Difficulty EXPERT = new Difficulty(16, 30, 99);
 
     private final int rows;
     private final int columns;
     private final int mineCount;
 
+    /**
+     * Creates a difficulty with the supplied board dimensions and mine count.
+     *
+     * @param rows the number of board rows; must be positive
+     * @param columns the number of board columns; must be positive
+     * @param mineCount the number of mines; must fit outside no special area
+     * @throws IllegalArgumentException if the dimensions are not positive or the mine
+     *         count cannot fit on the board
+     */
     public Difficulty(int rows, int columns, int mineCount) {
         if (rows <= 0 || columns <= 0) {
             throw new IllegalArgumentException("Board dimensions must be positive.");
@@ -24,18 +39,39 @@ public class Difficulty {
         this.mineCount = mineCount;
     }
 
+    /**
+     * Returns the number of rows.
+     *
+     * @return the board row count
+     */
     public int getRows() {
         return rows;
     }
 
+    /**
+     * Returns the number of columns.
+     *
+     * @return the board column count
+     */
     public int getColumns() {
         return columns;
     }
 
+    /**
+     * Returns the number of mines.
+     *
+     * @return the mine count
+     */
     public int getMineCount() {
         return mineCount;
     }
 
+    /**
+     * Compares this difficulty with another object.
+     *
+     * @param object the object to compare
+     * @return {@code true} if the object has the same dimensions and mine count
+     */
     @Override
     public boolean equals(Object object) {
         if (this == object) {
@@ -51,11 +87,21 @@ public class Difficulty {
                 && mineCount == other.mineCount;
     }
 
+    /**
+     * Returns a hash code based on the rows, columns, and mine count.
+     *
+     * @return the hash code
+     */
     @Override
     public int hashCode() {
         return Objects.hash(rows, columns, mineCount);
     }
 
+    /**
+     * Returns a readable description of this difficulty.
+     *
+     * @return a description containing the dimensions and mine count
+     */
     @Override
     public String toString() {
         return rows + "x" + columns + " / " + mineCount + " mines";

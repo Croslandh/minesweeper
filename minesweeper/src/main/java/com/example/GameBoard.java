@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Stores and manages the cells, mines, and revealing behavior of a Minesweeper board.
+ */
 public class GameBoard {
     private final Cell[][] cells;
     private final int rows;
@@ -12,6 +15,12 @@ public class GameBoard {
     private boolean minesPlaced;
     private final Random random;
 
+    /**
+     * Creates a board using the dimensions and mine count from a difficulty.
+     *
+     * @param difficulty the difficulty settings for the board
+     * @throws IllegalArgumentException if {@code difficulty} is {@code null}
+     */
     public GameBoard(Difficulty difficulty) {
         if (difficulty == null) {
             throw new IllegalArgumentException("Difficulty cannot be null.");
@@ -26,6 +35,9 @@ public class GameBoard {
         createBoard();
     }
 
+    /**
+     * Resets the board to a set of unmodified cells.
+     */
     public void createBoard() {
         minesPlaced = false;
         for (int row = 0; row < rows; row++) {
@@ -35,6 +47,15 @@ public class GameBoard {
         }
     }
 
+    /**
+     * Places mines after the player's first click, keeping that area safe.
+     * If mines are already placed or the safe position is out of bounds, no action is taken.
+     *
+     * @param safeRow the row of the first-clicked cell
+     * @param safeCol the column of the first-clicked cell
+     * @throws IllegalArgumentException if too few positions remain outside the protected
+     *         first-click area for the configured mine count
+     */
     public void placeMines(int safeRow, int safeCol) {
         if (minesPlaced) {
             return;
@@ -74,6 +95,13 @@ public class GameBoard {
         minesPlaced = true;
     }
 
+    /**
+     * Counts mines in the eight cells surrounding a board position.
+     *
+     * @param row the row to inspect
+     * @param col the column to inspect
+     * @return the number of adjacent mines, or zero if the position is out of bounds
+     */
     public int countAdjacentMines(int row, int col) {
         if (!isInBounds(row, col)) {
             return 0;
@@ -97,6 +125,9 @@ public class GameBoard {
         return count;
     }
 
+    /**
+     * Calculates and stores the adjacent mine count for every cell.
+     */
     public void calculateAllAdjacentMines() {
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
@@ -110,6 +141,13 @@ public class GameBoard {
         }
     }
 
+    /**
+     * Reveals a cell and recursively reveals neighboring empty cells.
+     * A flagged, revealed, or out-of-bounds cell is not changed.
+     *
+     * @param row the row of the cell to reveal
+     * @param col the column of the cell to reveal
+     */
     public void revealCell(int row, int col) {
         if (!isInBounds(row, col)) {
             return;
@@ -144,6 +182,13 @@ public class GameBoard {
         }
     }
 
+    /**
+     * Returns the cell at a board position.
+     *
+     * @param row the requested row
+     * @param col the requested column
+     * @return the cell at the position, or {@code null} if the position is out of bounds
+     */
     public Cell getCell(int row, int col) {
         if (!isInBounds(row, col)) {
             return null;
@@ -151,18 +196,38 @@ public class GameBoard {
         return cells[row][col];
     }
 
+    /**
+     * Reports whether mines have been placed on this board.
+     *
+     * @return {@code true} if mines have been placed
+     */
     public boolean hasMinesPlaced() {
         return minesPlaced;
     }
 
+    /**
+     * Returns the number of rows on this board.
+     *
+     * @return the board row count
+     */
     public int getRows() {
         return rows;
     }
 
+    /**
+     * Returns the number of columns on this board.
+     *
+     * @return the board column count
+     */
     public int getColumns() {
         return columns;
     }
 
+    /**
+     * Returns the number of mines configured for this board.
+     *
+     * @return the mine count
+     */
     public int getMineCount() {
         return mineCount;
     }
