@@ -101,6 +101,9 @@ public class MinesweeperGame {
         for (int row = 0; row < board.getRows(); row++) {
             for (int column = 0; column < board.getColumns(); column++) {
                 Cell cell = board.getCell(row, column);
+                if (cell.isMine() && cell.isRevealed()) {
+                    return false;
+                }
                 if (!cell.isMine() && !cell.isRevealed()) {
                     return false;
                 }
