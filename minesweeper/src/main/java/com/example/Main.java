@@ -1,6 +1,14 @@
 package com.example;
 
+/**
+ * Provides a console demonstration of Minesweeper game behavior.
+ */
 public class Main {
+    /**
+     * Starts the sample game and prints a few operations to the console.
+     *
+     * @param args command-line arguments; this demonstration does not require any
+     */
     public static void main(String[] args) {
         ScoreManager scoreManager = new ScoreManager();
         MinesweeperGame game = new MinesweeperGame(Difficulty.BEGINNER);
