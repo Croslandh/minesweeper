@@ -58,6 +58,15 @@ class MinesweeperGameTest {
         assertFalse(game.checkWin());
     }
 
+    @Test
+    void revealedMinePreventsWinEvenWhenEverySafeCellIsRevealed() {
+        MinesweeperGame game = createGameWithMineAt(1, 1);
+        revealSafeCells(game);
+        game.getBoard().getCell(1, 1).reveal();
+
+        assertFalse(game.checkWin());
+    }
+
     private MinesweeperGame createGameWithMineAt(int mineRow, int mineColumn) {
         MinesweeperGame game = new MinesweeperGame(new Difficulty(2, 2, 1));
         game.getBoard().getCell(mineRow, mineColumn).setMine(true);
