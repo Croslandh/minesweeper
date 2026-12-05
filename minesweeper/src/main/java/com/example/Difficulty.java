@@ -10,8 +10,8 @@ public class Difficulty {
     public static final Difficulty BEGINNER = new Difficulty(9, 9, 10);
     /** The intermediate difficulty: 16 rows, 16 columns, and 40 mines. */
     public static final Difficulty INTERMEDIATE = new Difficulty(16, 16, 40);
-    /** The expert difficulty: 16 rows, 30 columns, and 99 mines. */
-    public static final Difficulty EXPERT = new Difficulty(16, 30, 99);
+    /** The expert difficulty: 30 rows, 30 columns, and 99 mines. */
+    public static final Difficulty EXPERT = new Difficulty(30, 30, 99);
 
     private final int rows;
     private final int columns;

@@ -2,10 +2,17 @@ package com.example;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameBoardTest {
+
+    @Test
+    void expertDifficultyUsesThirtyByThirtyGrid() {
+        assertEquals(30, Difficulty.EXPERT.getRows());
+        assertEquals(30, Difficulty.EXPERT.getColumns());
+    }
 
     @Test
     void revealingZeroCellRevealsItsSafeNeighbors() {

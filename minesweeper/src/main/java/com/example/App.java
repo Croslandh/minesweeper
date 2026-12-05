@@ -9,8 +9,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
@@ -23,15 +24,19 @@ import javafx.stage.Stage;
 
 public class App extends Application {
     private static final double CELL_SIZE = 38.0;
+    private static final double CELL_GAP = 3.0;
 
     private MinesweeperGame game;
     private GridPane boardGrid;
+    private StackPane boardHolder;
     private Button[][] cellButtons;
+    private double cellSize = CELL_SIZE;
     private Label selectedDifficultyLabel;
     private Label mineCounterLabel;
     private Label statusLabel;
     private ComboBox<String> difficultySelector;
     private RadioButton revealModeButton;
+    private RadioButton flagModeButton;
 
     @Override
     public void start(Stage primaryStage) {
@@ -41,12 +46,18 @@ public class App extends Application {
         root.setStyle("-fx-background-color: #0b1220;");
         root.setTop(createHeader());
 
-        ScrollPane boardPane = createBoardPane();
-        BorderPane.setMargin(boardPane, new Insets(8, 16, 16, 16));
-        root.setCenter(boardPane);
+        StackPane boardArea = createBoardArea();
+        BorderPane.setMargin(boardArea, new Insets(8, 16, 16, 16));
+        root.setCenter(boardArea);
 
         rebuildBoard();
         Scene scene = new Scene(root, 850, 740);
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.X) {
+                toggleMode();
+                event.consume();
+            }
+        });
         primaryStage.setTitle("Minesweeper");
         primaryStage.setMinWidth(560);
         primaryStage.setMinHeight(500);
@@ -83,7 +94,7 @@ public class App extends Application {
 
         ToggleGroup modeGroup = new ToggleGroup();
         revealModeButton = new RadioButton("Reveal Mode");
-        RadioButton flagModeButton = new RadioButton("Flag Mode");
+        flagModeButton = new RadioButton("Flag Mode");
         revealModeButton.setToggleGroup(modeGroup);
         flagModeButton.setToggleGroup(modeGroup);
         revealModeButton.setSelected(true);
@@ -97,8 +108,11 @@ public class App extends Application {
                 + "-fx-font-weight: bold; -fx-background-radius: 6;");
         restartButton.setOnAction(event -> restartGame());
 
+        Label modeHint = new Label("Press X to toggle Reveal/Flag mode");
+        modeHint.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+
         FlowPane controls = new FlowPane(14, 12, difficultyCaption, difficultySelector,
-                revealModeButton, flagModeButton, restartButton);
+                revealModeButton, flagModeButton, restartButton, modeHint);
         controls.setAlignment(Pos.CENTER_LEFT);
 
         statusLabel = new Label("Good luck!");
@@ -111,23 +125,20 @@ public class App extends Application {
         return header;
     }
 
-    private ScrollPane createBoardPane() {
+    private StackPane createBoardArea() {
         boardGrid = new GridPane();
         boardGrid.setAlignment(Pos.CENTER);
-        boardGrid.setHgap(3);
-        boardGrid.setVgap(3);
+        boardGrid.setHgap(CELL_GAP);
+        boardGrid.setVgap(CELL_GAP);
 
-        StackPane boardHolder = new StackPane(boardGrid);
+        boardHolder = new StackPane(boardGrid);
         boardHolder.setAlignment(Pos.CENTER);
         boardHolder.setPadding(new Insets(16));
         boardHolder.setStyle("-fx-background-color: #0b1220;");
-
-        ScrollPane boardPane = new ScrollPane(boardHolder);
-        boardPane.setFitToWidth(true);
-        boardPane.setFitToHeight(true);
-        boardPane.setPannable(true);
-        boardPane.setStyle("-fx-background: #0b1220; -fx-background-color: #0b1220;");
-        return boardPane;
+        boardHolder.widthProperty().addListener((observable, oldWidth, newWidth) -> resizeCells());
+        boardHolder.heightProperty().addListener(
+                (observable, oldHeight, newHeight) -> resizeCells());
+        return boardHolder;
     }
 
     private void rebuildBoard() {
@@ -141,6 +152,7 @@ public class App extends Application {
                 final int cellColumn = column;
 
                 Button cellButton = new Button();
+                cellButton.setPadding(Insets.EMPTY);
                 cellButton.setMinSize(CELL_SIZE, CELL_SIZE);
                 cellButton.setPrefSize(CELL_SIZE, CELL_SIZE);
                 cellButton.setMaxSize(CELL_SIZE, CELL_SIZE);
@@ -150,6 +162,33 @@ public class App extends Application {
 
                 cellButtons[row][column] = cellButton;
                 boardGrid.add(cellButton, column, row);
+            }
+        }
+
+        resizeCells();
+        refreshBoard();
+    }
+
+    private void resizeCells() {
+        if (cellButtons == null || boardHolder.getWidth() <= 0 || boardHolder.getHeight() <= 0) {
+            return;
+        }
+
+        GameBoard board = game.getBoard();
+        Insets insets = boardHolder.getInsets();
+        double availableWidth = boardHolder.getWidth() - insets.getLeft() - insets.getRight();
+        double availableHeight = boardHolder.getHeight() - insets.getTop() - insets.getBottom();
+        double widthPerCell = (availableWidth - boardGrid.getHgap() * (board.getColumns() - 1))
+                / board.getColumns();
+        double heightPerCell = (availableHeight - boardGrid.getVgap() * (board.getRows() - 1))
+                / board.getRows();
+        cellSize = Math.max(1.0, Math.min(widthPerCell, heightPerCell));
+
+        for (Button[] row : cellButtons) {
+            for (Button cellButton : row) {
+                cellButton.setMinSize(cellSize, cellSize);
+                cellButton.setPrefSize(cellSize, cellSize);
+                cellButton.setMaxSize(cellSize, cellSize);
             }
         }
 
@@ -189,19 +228,19 @@ public class App extends Application {
                 if (cell.isFlagged()) {
                     flaggedCells++;
                     button.setText("\u2691");
-                    button.setStyle("-fx-background-color: #d97706; "
+                    button.setStyle(cellFontStyle() + "-fx-background-color: #d97706; "
                             + "-fx-text-fill: #fff7ed; -fx-font-weight: bold; "
-                            + "-fx-font-size: 18px; -fx-background-radius: 4; "
+                            + "-fx-background-radius: 4; "
                             + "-fx-border-radius: 4;");
                 } else if (cell.isRevealed() && cell.isMine()) {
                     button.setText("M");
-                    button.setStyle("-fx-background-color: #b91c1c; "
+                    button.setStyle(cellFontStyle() + "-fx-background-color: #b91c1c; "
                             + "-fx-text-fill: white; -fx-font-weight: bold; "
                             + "-fx-background-radius: 4; -fx-border-radius: 4;");
                 } else if (cell.isRevealed()) {
                     int adjacentMines = cell.getAdjacentMineCount();
                     button.setText(adjacentMines == 0 ? "" : Integer.toString(adjacentMines));
-                    button.setStyle("-fx-background-color: #cbd5e1; "
+                    button.setStyle(cellFontStyle() + "-fx-background-color: #cbd5e1; "
                             + "-fx-text-fill: " + numberColor(adjacentMines) + "; "
                             + "-fx-font-weight: bold; -fx-background-radius: 4; "
                             + "-fx-border-radius: 4;");
@@ -216,9 +255,13 @@ public class App extends Application {
             }
         }
 
-        mineCounterLabel.setText("Mines remaining: "
-                + (board.getMineCount() - flaggedCells));
+        mineCounterLabel.setText("Mines: " + board.getMineCount()
+                + " | Flags: " + flaggedCells);
         selectedDifficultyLabel.setText("Difficulty: " + difficultySelector.getValue());
+    }
+
+    private String cellFontStyle() {
+        return "-fx-font-size: " + Math.max(7.0, Math.min(18.0, cellSize * 0.55)) + "px; ";
     }
 
     private void restartGame() {
@@ -248,6 +291,15 @@ public class App extends Application {
         if (game.getCurrentMode() != mode) {
             game.toggleMode();
         }
+        revealModeButton.setSelected(game.getCurrentMode() == GameMode.REVEAL);
+        flagModeButton.setSelected(game.getCurrentMode() == GameMode.FLAG);
+    }
+
+    private void toggleMode() {
+        GameMode nextMode = game.getCurrentMode() == GameMode.REVEAL
+                ? GameMode.FLAG
+                : GameMode.REVEAL;
+        selectMode(nextMode);
     }
 
     private Difficulty difficultyFromName(String name) {

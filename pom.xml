@@ -30,6 +30,13 @@
     </dependencies>
 
     <build>
+        <sourceDirectory>minesweeper/src/main/java</sourceDirectory>
+        <testSourceDirectory>minesweeper/src/test/java</testSourceDirectory>
+        <resources>
+            <resource>
+                <directory>minesweeper/src/main/resources</directory>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
