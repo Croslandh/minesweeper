@@ -32,7 +32,8 @@ public class MinesweeperGame {
     }
 
     /**
-     * Starts a new game with the current difficulty and reveal mode.
+     * Starts a new game using the current difficulty, resets the board, selects
+     * reveal mode, and clears the game-over state.
      */
     public void startNewGame() {
         board = new GameBoard(difficulty);
@@ -52,11 +53,15 @@ public class MinesweeperGame {
     }
 
     /**
-     * Handles a click on a cell according to the current game mode.
-     * Clicks are ignored when the game is over or the position is invalid.
+     * Handles a cell click using the current mode. Flag mode toggles the cell's
+     * flag. Reveal mode places mines on the first valid click, then reveals the
+     * cell and checks whether the game has ended. Clicks are ignored when the
+     * game is over or the position is outside the board.
      *
-     * @param row the clicked row
-     * @param col the clicked column
+     * @param row the zero-based row of the clicked cell
+     * @param col the zero-based column of the clicked cell
+     * @throws IllegalArgumentException if the first reveal cannot leave enough
+     *         positions outside the protected area for all configured mines
      */
     public void handleCellClick(int row, int col) {
         if (gameOver || board == null) {
@@ -88,10 +93,11 @@ public class MinesweeperGame {
     }
 
     /**
-     * Checks whether every non-mine cell has been revealed.
-     * If so, it ends the game.
+     * Checks whether the player has won. The player wins when every non-mine cell
+     * is revealed and no mine is revealed. A win marks the game as over.
      *
-     * @return {@code true} if the player has won, or {@code false} otherwise
+     * @return {@code true} if the player has won; {@code false} if a safe cell
+     *         remains unrevealed, a mine is revealed, or no board is available
      */
     public boolean checkWin() {
         if (board == null) {
@@ -169,8 +175,8 @@ public class MinesweeperGame {
     }
 
     /**
-     * Changes the difficulty and starts a new game.
-     * A {@code null} difficulty is ignored.
+     * Changes the difficulty and starts a fresh game in reveal mode. If the
+     * supplied difficulty is {@code null}, the current game is left unchanged.
      *
      * @param difficulty the new difficulty
      */

@@ -36,7 +36,8 @@ public class GameBoard {
     }
 
     /**
-     * Resets the board to a set of unmodified cells.
+     * Replaces every cell with an empty, unmodified cell and marks the mines as
+     * not yet placed.
      */
     public void createBoard() {
         minesPlaced = false;
@@ -96,7 +97,8 @@ public class GameBoard {
     }
 
     /**
-     * Counts mines in the eight cells surrounding a board position.
+     * Counts mines in the up to eight neighboring cells around a board position.
+     * The position itself is not counted.
      *
      * @param row the row to inspect
      * @param col the column to inspect
@@ -126,7 +128,8 @@ public class GameBoard {
     }
 
     /**
-     * Calculates and stores the adjacent mine count for every cell.
+     * Calculates and stores the adjacent mine count for every cell. Mine cells
+     * are assigned an adjacent count of zero.
      */
     public void calculateAllAdjacentMines() {
         for (int row = 0; row < rows; row++) {
@@ -142,8 +145,10 @@ public class GameBoard {
     }
 
     /**
-     * Reveals a cell and recursively reveals neighboring empty cells.
-     * A flagged, revealed, or out-of-bounds cell is not changed.
+     * Reveals an in-bounds cell unless it is flagged or already revealed. If the
+     * cell is safe and has no adjacent mines, this also reveals neighboring safe
+     * cells, including numbered cells around the empty area. A revealed mine does
+     * not expand to its neighbors.
      *
      * @param row the row of the cell to reveal
      * @param col the column of the cell to reveal
