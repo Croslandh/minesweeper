@@ -22,6 +22,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Displays the Minesweeper game in a JavaFX window and connects its controls
+ * to the game logic.
+ */
 public class App extends Application {
     private static final double CELL_SIZE = 38.0;
     private static final double CELL_GAP = 3.0;
@@ -38,6 +42,11 @@ public class App extends Application {
     private RadioButton revealModeButton;
     private RadioButton flagModeButton;
 
+    /**
+     * Builds and displays the game window.
+     *
+     * @param primaryStage the main window supplied by the JavaFX runtime
+     */
     @Override
     public void start(Stage primaryStage) {
         game = new MinesweeperGame(Difficulty.BEGINNER);
@@ -65,6 +74,11 @@ public class App extends Application {
         primaryStage.show();
     }
 
+    /**
+     * Starts the JavaFX application.
+     *
+     * @param args command-line arguments passed to the JavaFX launcher
+     */
     public static void main(String[] args) {
         launch(args);
     }

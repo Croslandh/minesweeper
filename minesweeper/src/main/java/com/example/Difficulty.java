@@ -22,9 +22,10 @@ public class Difficulty {
      *
      * @param rows the number of board rows; must be positive
      * @param columns the number of board columns; must be positive
-     * @param mineCount the number of mines; must fit outside no special area
-     * @throws IllegalArgumentException if the dimensions are not positive or the mine
-     *         count cannot fit on the board
+     * @param mineCount the number of mines; must be nonnegative and less than the
+     *        total number of board cells
+     * @throws IllegalArgumentException if either dimension is not positive, or if
+     *         the mine count is negative or at least the number of board cells
      */
     public Difficulty(int rows, int columns, int mineCount) {
         if (rows <= 0 || columns <= 0) {
